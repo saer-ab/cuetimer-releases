@@ -1,0 +1,185 @@
+# CueTimer — Live Event Edition
+
+**A professional Timer & Countdown desktop application built with Electron.**  
+Designed for live events, conferences, AV productions, and presentations.
+
+---
+
+## Features
+
+- **Dual-window architecture** — Operator control view + fullscreen audience display
+- **Countdown & Count-Up** modes
+- **Multi-stage alerts** — configurable warning sounds at custom time thresholds
+- **Color stages** — Normal → Warning → Danger → Overtime with smooth transitions
+- **Multi-screen support** — move display window to any connected screen
+- **Overtime** — continues past zero in a distinct color
+- **Blinking / flash** effects on finish
+- **Progress bar** on display output
+- **Keyboard shortcuts** for fast live operation
+- **Settings persistence** — all settings saved locally to JSON
+- **Timer presets** — quick-load common durations
+- **Always-on-top** display window option
+- **Prevent system sleep** while display is active
+- **100% offline** — no internet, no login, no cloud
+
+---
+
+## Folder Structure
+
+```
+Timer/
+├── main.js                     # Electron main process (window management, IPC)
+├── preload.js                  # Context bridge (secure IPC to renderer)
+├── package.json
+├── renderer/
+│   ├── control/
+│   │   ├── control.html        # Operator/control window UI
+│   │   ├── control.css         # Control window styles
+│   │   └── control.js          # Timer logic, IPC, keyboard shortcuts
+│   └── display/
+│       ├── display.html        # Audience/display window
+│       ├── display.css         # Display window styles
+│       └── display.js          # Display rendering, IPC receiver
+├── assets/
+│   ├── icons/                  # App icons (PNG + ICO)
+│   └── sounds/                 # Alert WAV files
+└── scripts/
+    ├── generate-sounds.js      # Synthesises all WAV files (no deps)
+    ├── generate-icon.js        # Generates PNG icons (no deps)
+    └── generate-ico.js         # Generates multi-res icon.ico (no deps)
+```
+
+---
+
+## Run Locally
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) v18 or later
+- npm (included with Node.js)
+
+### Steps
+
+```bash
+# 1. Install dependencies (also auto-generates sounds and icons)
+npm install
+
+# 2. Start the application
+npm start
+```
+
+That's it. The app opens immediately.
+
+---
+
+## Keyboard Shortcuts
+
+| Key | Action |
+|-----|--------|
+| `Space` | Start / Pause / Resume |
+| `R` | Reset |
+| `S` | Stop |
+| `+` / `=` | Add 1 minute |
+| `-` | Subtract 1 minute |
+| `D` | Open / Close display window |
+| `F` | Toggle display fullscreen |
+| `?` | Show shortcuts dialog |
+
+---
+
+## Build Windows .exe Installer
+
+```bash
+npm run build
+```
+
+The installer will be output to the `dist/` folder as:
+- `dist/CueTimer Setup 1.0.0.exe` — NSIS installer with desktop shortcut
+
+### Build requirements
+- Windows 10/11 (for building the Windows installer natively)
+- The build process is fully self-contained — no extra tools needed
+
+### Build output
+```
+dist/
+├── CueTimer Setup 1.0.0.exe   ← Windows installer
+└── win-unpacked/               ← Unpacked portable version
+```
+
+---
+
+## Settings & Data Storage
+
+All settings and presets are saved to:
+```
+%APPDATA%\pro-timer\settings.json
+%APPDATA%\pro-timer\presets.json
+```
+(e.g. `C:\Users\YourName\AppData\Roaming\pro-timer\`)
+
+These are plain JSON files — safe to back up or copy between machines.
+
+---
+
+## Customizable Settings
+
+- Font family, weight
+- Text color (normal, warning, danger, overtime)
+- Background color
+- Warning/danger threshold times
+- Alert sounds and timing per stage
+- Volume control
+- Finish message text
+- Blink on finish, overtime continuation
+- Progress bar toggle
+- Always-on-top, prevent system sleep
+- Show/hide hours, show milliseconds
+
+---
+
+## Tech Stack
+
+| Component | Technology |
+|-----------|-----------|
+| Runtime | Electron 28 (Chromium + Node.js) |
+| UI | Vanilla HTML/CSS/JavaScript |
+| IPC | Electron contextBridge (secure) |
+| Storage | Local JSON files via Node.js fs |
+| Sounds | Synthesised WAV (PCM, no deps) |
+| Packaging | electron-builder (NSIS) |
+| Internet | ❌ None required |
+
+---
+
+## Security Notes
+
+- `contextIsolation: true` — renderer has no direct Node.js access
+- `sandbox: false` — required for preload script filesystem access
+- `nodeIntegration: false` — no unsafe Node in renderer
+- CSP headers set on all HTML pages
+- No external network calls anywhere
+
+---
+
+## Replacing Sound Files
+
+To use your own sound files, replace any file in `assets/sounds/`:
+- `alert1.wav` — 5-minute warning
+- `alert2.wav` — 1-minute warning
+- `alert3.wav` — 10-second warning
+- `beep.wav`   — tick beep (last N seconds)
+- `final.wav`  — finish alarm
+
+Format: WAV, mono or stereo, any sample rate.
+
+---
+
+## Replacing the App Icon
+
+1. Create a 256×256 `icon.ico` file
+2. Replace `assets/icons/icon.ico`
+3. Rebuild with `npm run build`
+
+---
+
+*CueTimer is designed for reliability in live production environments.*
